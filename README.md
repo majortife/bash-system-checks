@@ -1,126 +1,74 @@
-# Assignment 1 - Linux, Bash & Networking
+# Linux Health Check
 
-This project contains three Bash scripts for checking Linux system information, disk usage, and network connectivity.
+A collection of Bash scripts for checking Linux system information, disk usage, and network connectivity.
 
 ## Requirements
-
 - Linux (Ubuntu or WSL)
 - Bash
-- Git
-- Basic Linux utilities such as `df`, `awk`, `getent`, `free`, and `ping`
+- Standard utilities: `df`, `awk`, `getent`, `free`, `ping`, and `nc`
 
-Install any missing utilities on Ubuntu using:
-
+Install any missing utilities on Ubuntu/Debian:
 ```bash
-sudo apt update
-sudo apt install -y git iputils-ping netcat-openbsd
+sudo apt update && sudo apt install -y iputils-ping netcat-openbsd
 ```
 
 ## Setup
-
-Clone the repository and move into the project directory.
-
-Give the scripts executable permissions:
-
+Clone the repository and make the scripts executable:
 ```bash
-chmod +x system-info.sh disk-check.sh network-check.sh grade.sh
+git clone [https://github.com/majortife/linux-health-check.git](https://github.com/majortife/linux-health-check.git)
+cd linux-health-check
+chmod +x system-info.sh disk-check.sh network-check.sh
 ```
 
-## Running the Scripts
+## Usage
 
-### 1. System Information
-
+### 1. System Information (`system-info.sh`)
+Displays basic host details including hostname, current user, date/time, OS and kernel version, uptime, CPU/memory usage, and current working directory:
 ```bash
 ./system-info.sh
 ```
 
-Displays basic system details, including:
-
-- Hostname and current user
-- Date and time
-- Operating system and kernel version
-- System uptime
-- CPU and memory information
-- Current working directory
-
-### 2. Disk Usage Check
-
+### 2. Disk Usage Check (`disk-check.sh`)
+Checks disk usage against a default threshold of `80%`, or a custom threshold (`1–100`) and target directory:
 ```bash
 ./disk-check.sh
-```
-
-Checks disk usage using a default threshold of 80%.
-
-You can also specify a threshold and directory:
-
-```bash
 ./disk-check.sh 90
 ./disk-check.sh 75 /home
 ```
 
-The threshold must be between 1 and 100.
+**Exit Codes:**
+- `0` — Disk usage is below the threshold
+- `1` — Disk usage reached/exceeded the threshold, or check failed
+- `2` — Invalid input
 
-Exit codes:
-
-- `0` - Disk usage is below the threshold
-- `1` - Disk usage has reached the threshold or the check failed
-- `2` - Invalid input
-
-### 3. Network Check
-
+### 3. Network Check (`network-check.sh`)
+Resolves a hostname via `getent`, runs an ICMP ping, and optionally checks TCP port connectivity (`1–65535`) with a 3-second timeout:
 ```bash
 ./network-check.sh localhost
-```
-
-Checks whether a hostname can be resolved and attempts to ping it.
-
-You can also provide a TCP port:
-
-```bash
 ./network-check.sh localhost 22
 ./network-check.sh example.com 443
 ```
+*(Note: A failed ping does not always mean a host is unreachable, as some networks block ICMP traffic.)*
 
-The script uses `getent` for hostname resolution and checks TCP connectivity when a port is provided.
-
-Valid port numbers range from 1 to 65535.
-
-Exit codes:
-
-- `0` - Hostname resolved and the requested TCP check passed
-- `1` - Network check failed
-- `2` - Invalid input
-
-A failed ping does not necessarily mean the host is unreachable, since some networks block ICMP requests.
+**Exit Codes:**
+- `0` — Hostname resolved and requested checks passed
+- `1` — Network check failed
+- `2` — Invalid input
 
 ## Logging
-
-The scripts record their operations in:
-
+All script runs are logged with timestamps to:
 ```text
 logs/operations.log
 ```
+The `logs/` directory is created automatically if it does not already exist.
 
-Each entry contains a timestamp and a short description of the operation performed.
-
-The log directory is created automatically if it does not exist.
-
-## Testing
-
-Run the local grading script:
-
-```bash
-./grade.sh
-```
-
-Check the Bash scripts for syntax errors:
-
+## Validation & Edge-Case Testing
+Check syntax across all scripts:
 ```bash
 bash -n system-info.sh disk-check.sh network-check.sh
 ```
 
-You can also test invalid inputs:
-
+Verify invalid input handling (all should return exit code `2`):
 ```bash
 ./disk-check.sh 0
 ./disk-check.sh 101
@@ -128,28 +76,3 @@ You can also test invalid inputs:
 ./network-check.sh localhost 0
 ./network-check.sh localhost 65536
 ```
-
-Invalid inputs should return exit code `2`.
-
-The included `grade.sh` is a local checker based on the assignment requirements.
-
-## Git
-
-Git was used to track changes during development.
-
-The project includes a feature branch for the network diagnostic script, which was merged into the main branch.
-
-Commit history can be viewed using:
-
-```bash
-git log --oneline --graph --all
-```
-
-## Assumptions
-
-- Disk usage is checked using `df`.
-- The default disk threshold is 80%.
-- Disk usage equal to the threshold is treated as a warning.
-- TCP connection attempts use a three-second timeout.
-- Some network environments may block ping requests.
-- System information is collected from the environment where the scripts are executed.
